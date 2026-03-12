@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Engineering Masterclass - 3 Horas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .presentation-container {
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .slide-view {
+            padding: 40px;
+            min-height: 600px;
+            max-height: 70vh;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .slide {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .nav-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .slide-indicator {
+            font-size: 18px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* Estilos para el contenido de las diapositivas */
+        h1 {
+            font-size: 2.5em;
+            color: #333;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-size: 2em;
+            color: #444;
+            margin: 20px 0 15px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            font-size: 1.5em;
+            color: #555;
+            margin: 15px 0 10px;
+        }
+
+        .command-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .command-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid #667eea;
+        }
+
+        .command-card h4 {
+            color: #667eea;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .command-card .command {
+            background: #f0f0f0;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 1.1em;
+            margin: 10px 0;
+        }
+
+        .comparison-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .bad-prompt, .good-prompt {
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .bad-prompt {
+            background: #ffe6e6;
+            border-left: 5px solid #ff4444;
+        }
+
+        .good-prompt {
+            background: #e6ffe6;
+            border-left: 5px solid #44ff44;
+        }
+
+        .exercise-box {
+            background: #e3f2fd;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 5px solid #2196f3;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: monospace;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .framework-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .tip {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <div class="slide-view" id="slideView">
+            <!-- Slide 1: Introducción -->
+            <div class="slide active" id="slide1">
+                <h1>🎯 Prompt Engineering Masterclass</h1>
+                <h2>Optimización de Prompts para IA</h2>
+                <div style="text-align: center; margin: 40px 0;">
+                    <p style="font-size: 1.2em; margin: 10px 0;">📚 Duración: 3 horas</p>
+                    <p style="font-size: 1.2em; margin: 10px 0;">🎓 Nivel: Intermedio - Avanzado</p>
+                    <p style="font-size: 1.2em; margin: 10px 0;">💡 Objetivo: Dominar técnicas de optimización de prompts</p>
+                </div>
+                <div class="tip">
+                    <strong>📌 Agenda del día:</strong>
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>1. Fundamentos del Prompt Engineering</li>
+                        <li>2. Framework CRAFT para Educación</li>
+                        <li>3. Top 20 Comandos Esenciales</li>
+                        <li>4. Comandos Avanzados y Optimización</li>
+                        <li>5. Ejercicios Prácticos y Comparativas</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Slide 2: Framework CRAFT -->
+            <div class="slide" id="slide2">
+                <h1>🏗️ Framework CRAFT</h1>
+                <h2>Prompt Engineering Educativo</h2>
+                
+                <div class="framework-section">
+                    <div class="command-grid">
+                        <div class="command-card">
+                            <h4>C - Contexto</h4>
+                            <p>Proporcionar el contexto necesario para la tarea específica</p>
+                            <div class="command">Ejemplo: "Como profesor de matemáticas de secundaria..."</div>
+                        </div>
+                        <div class="command-card">
+                            <h4>R - Rol</h4>
+                            <p>Definir un rol específico para la IA</p>
+                            <div class="command">Ejemplo: "Actúa como un tutor experto en programación..."</div>
+                        </div>
+                        <div class="command-card">
+                            <h4>A - Audiencia</h4>
+                            <p>Especificar la audiencia objetivo</p>
+                            <div class="command">Ejemplo: "Explica esto a estudiantes de 14 años..."</div>
+                        </div>
+                        <div class="command-card">
+                            <h4>F - Formato</h4>
+                            <p>Definir el formato de salida deseado</p>
+                            <div class="command">Ejemplo: "Presenta la información en una tabla comparativa..."</div>
+                        </div>
+                        <div class="command-card">
+                            <h4>T - Tarea</h4>
+                            <p>Especificar la tarea específica y objetivos</p>
+                            <div class="command">Ejemplo: "Crea 5 ejercicios prácticos con soluciones paso a paso..."</div>
+                        </div>
+                    </div>
+
+                    <div class="comparison-box" style="margin-top: 30px;">
+                        <div class="bad-prompt">
+                            <h4>❌ Prompt Básico:</h4>
+                            <p>"Explica cómo funciona el machine learning"</p>
+                        </div>
+                        <div class="good-prompt">
+                            <h4>✅ Prompt con CRAFT:</h4>
+                            <p>"Como experto en IA (Rol), explicarás a estudiantes universitarios de primer año (Audiencia) los fundamentos del machine learning (Contexto). Proporciona ejemplos cotidianos y analogías simples (Formato), incluyendo 3 ejercicios prácticos básicos (Tarea)"</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Top 20 Comandos Parte 1 -->
+            <div class="slide" id="slide3">
+                <h1>📋 Top 20 Comandos de Prompt Engineering</h1>
+                <h2>Parte 1: Comandos 1-10</h2>
+                
+                <table>
+                    <tr>
+                        <th>#</th>
+                        <th>Comando</th>
+                        <th>Descripción</th>
+                        <th>Ejemplo</th>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td><strong>Actúa como...</strong></td>
+                        <td>Asigna un rol específico a la IA</td>
+                        <td>"Actúa como un chef profesional..."</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td><strong>Formato de salida</strong></td>
+                        <td>Especifica cómo quieres la respuesta</td>
+                        <td>"Responde en formato JSON con campos: nombre, edad"</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td><strong>Paso a paso</strong></td>
+                        <td>Solicita explicación detallada</td>
+                        <td>"Explica paso a paso cómo resolver esta ecuación"</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td><strong>Ejemplos</strong></td>
+                        <td>Pide ejemplos concretos</td>
+                        <td>"Proporciona 3 ejemplos prácticos de cada concepto"</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td><strong>Limitaciones</strong></td>
+                        <td>Establece restricciones</td>
+                        <td>"Usa solo términos que un niño de 10 años entienda"</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td><strong>Objetivo específico</strong></td>
+                        <td>Define el propósito exacto</td>
+                        <td>"El objetivo es enseñar a programar en Python desde cero"</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td><strong>Nivel de detalle</strong></td>
+                        <td>Especifica profundidad</td>
+                        <td>"Explica en detalle, incluyendo conceptos básicos y avanzados"</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td><strong>Comparaciones</strong></td>
+                        <td>Solicita contrastes</td>
+                        <td>"Compara y contrasta Java con Python"</td>
+                    </tr>
+                    <tr>
+                        <td>9</td>
+                        <td><strong>Resumen ejecutivo</strong></td>
+                        <td>Pide versión condensada</td>
+                        <td>"Haz un resumen ejecutivo de 100 palabras"</td>
+                    </tr>
+                    <tr>
+                        <td>10</td>
+                        <td><strong>Estructura</strong></td>
+                        <td>Define organización</td>
+                        <td>"Organiza la respuesta en introducción, desarrollo y conclusión"</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Slide 4: Top 20 Comandos Parte 2 -->
+            <div class="slide" id="slide4">
+                <h1>📋 Top 20 Comandos de Prompt Engineering</h1>
+                <h2>Parte 2: Comandos 11-20</h2>
+                
+                <table>
+                    <tr>
+                        <th>#</th>
+                        <th>Comando</th>
+                        <th>Descripción</th>
+                        <th>Ejemplo</th>
+                    </tr>
+                    <tr>
+                        <td>11</td>
+                        <td><strong>Perspectiva múltiple</strong></td>
+                        <td>Analiza desde varios ángulos</td>
+                        <td>"Analiza esto desde perspectivas económica, social y ambiental"</td>
+                    </tr>
+                    <tr>
+                        <td>12</td>
+                        <td><strong>Analogías</strong></td>
+                        <td>Usa comparaciones familiares</td>
+                        <td>"Explica usando analogías con la vida cotidiana"</td>
+                    </tr>
+                    <tr>
+                        <td>13</td>
+                        <td><strong>Contraejemplos</strong></td>
+                        <td>Muestra lo que NO hacer</td>
+                        <td>"Proporciona ejemplos de malas prácticas y cómo evitarlas"</td>
+                    </tr>
+                    <tr>
+                        <td>14</td>
+                        <td><strong>Preguntas guía</strong></td>
+                        <td>Incluye interrogantes</td>
+                        <td>"Incluye 5 preguntas de autoevaluación al final"</td>
+                    </tr>
+                    <tr>
+                        <td>15</td>
+                        <td><strong>Caso de estudio</strong></td>
+                        <td>Presenta casos reales</td>
+                        <td>"Desarrolla un caso de estudio práctico basado en situación real"</td>
+                    </tr>
+                    <tr>
+                        <td>16</td>
+                        <td><strong>Niveles de complejidad</strong></td>
+                        <td>Gradua la dificultad</td>
+                        <td>"Explica desde nivel básico hasta avanzado, progresivamente"</td>
+                    </tr>
+                    <tr>
+                        <td>17</td>
+                        <td><strong>Visualización</strong></td>
+                        <td>Solicita representación visual</td>
+                        <td>"Describe cómo sería un diagrama de flujo para este proceso"</td>
+                    </tr>
+                    <tr>
+                        <td>18</td>
+                        <td><strong>Errores comunes</strong></td>
+                        <td>Identifica fallos típicos</td>
+                        <td>"Señala los 5 errores más comunes al aprender esto"</td>
+                    </tr>
+                    <tr>
+                        <td>19</td>
+                        <td><strong>Aplicaciones prácticas</strong></td>
+                        <td>Muestra usos reales</td>
+                        <td>"Enumera 10 aplicaciones prácticas en la industria"</td>
+                    </tr>
+                    <tr>
+                        <td>20</td>
+                        <td><strong>Feedback loop</strong></td>
+                        <td>Solicita retroalimentación</td>
+                        <td>"Después de cada explicación, pregunta si quiero más detalles"</td>
+                    </tr>
+                </table>
+
+                <div class="tip">
+                    <strong>💡 Pro Tip:</strong> Combina múltiples comandos para resultados óptimos. Por ejemplo: "Actúa como tutor (Rol) y explícame paso a paso (Comando 3) con ejemplos prácticos (Comando 4) evitando errores comunes (Comando 18)"
+                </div>
+            </div>
+
+            <!-- Slide 5: Comandos Avanzados -->
+            <div class="slide" id="slide5">
+                <h1>🚀 Comandos Avanzados para Optimización</h1>
+                
+                <div class="command-grid">
+                    <div class="command-card">
+                        <h4>🔍 Chain of Thought (CoT)</h4>
+                        <p>Razonamiento encadenado paso a paso</p>
+                        <div class="command">"Vamos a pensar paso a paso: primero..., luego..., finalmente..."</div>
+                    </div>
+                    <div class="command-card">
+                        <h4>🎯 Few-Shot Learning</h4>
+                        <p>Proporciona ejemplos en el prompt</p>
+                        <div class="command">"Ejemplo 1: [input -> output]. Ejemplo 2: [input -> output]. Ahora procesa: [nuevo input]"</div>
+                    </div>
+                    <div class="command-card">
+                        <h4>🔄 Recursividad</h4>
+                        <p>Mejora iterativa de respuestas</p>
+                        <div class="command">"Revisa tu respuesta anterior y mejórala añadiendo más detalles en [aspecto específico]"</div>
+                    </div>
+                    <div class="command-card">
+                        <h4>🎭 Role-Playing con múltiples personajes</h4>
+                        <p>Simula diálogos o debates</p>
+                        <div class="command">"Actúa como un experto y un escéptico debatiendo sobre [tema]"</div>
+                    </div>
+                    <div class="command-card">
+                        <h4>📊 Meta-análisis</h4>
+                        <p>Analiza tu propio análisis</p>
+                        <div class="command">"Analiza la calidad y limitaciones de tu respuesta anterior"</div>
+                    </div>
+                    <div class="command-card">
+                        <h4>🔮 Predicción y escenarios</h4>
+                        <p>Explora futuros posibles</p>
+                        <div class="command">"Describe 3 escenarios futuros basados en esta tendencia: optimista, pesimista y realista"</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: Ejercicio Práctico 1 - Comparativa -->
+            <div class="slide" id="slide6">
+                <h1>✍️ Ejercicio Práctico 1</h1>
+                <h2>Comparativa de Prompts: Creación de Contenido Educativo</h2>
+                
+                <div class="exercise-box">
+                    <h3>Tarea: Crear una explicación sobre "Machine Learning"</h3>
+                    
+                    <div class="comparison-box">
+                        <div class="bad-prompt">
+                            <h4>📝 Prompt Normal:</h4>
+                            <p>"Explica qué es el machine learning"</p>
+                            <div class="code-block">
+                                <strong>Resultado típico:</strong><br>
+                                Definición básica: "El machine learning es una rama de la inteligencia artificial que permite a las máquinas aprender sin ser explícitamente programadas."
+                                (Respuesta genérica y poco estructurada)
+                            </div>
+                        </div>
+                        
+                        <div class="good-prompt">
+                            <h4>⚡ Prompt Optimizado:</h4>
+                            <p>"Como experto en IA educativa (Rol), explica el concepto de machine learning a estudiantes de preparatoria (Audiencia) con los siguientes requisitos:
+                            - Usa analogías del mundo real (como aprender a andar en bicicleta)
+                            - Incluye 3 ejemplos prácticos de aplicaciones cotidianas
+                            - Diferencia entre aprendizaje supervisado, no supervisado y por refuerzo
+                            - Proporciona un diagrama conceptual en texto
+                            - Termina con 3 preguntas de comprensión
+                            - Nivel de detalle: intermedio, evitando jerga técnica compleja"</p>
+                            <div class="code-block">
+                                <strong>Resultado mejorado:</strong><br>
+                                📚 ESTRUCTURA CLARA:<br>
+                                1. Analogía inicial (aprender a andar en bicicleta)<br>
+                                2. Definición formal pero accesible<br>
+                                3. Tipos de ML con ejemplos concretos<br>
+                                4. Aplicaciones: Netflix, correo spam, autos autónomos<br>
+                                5. Diagrama ASCII representando el flujo<br>
+                                6. Preguntas de autoevaluación
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <h4>🔬 Análisis de mejoras:</h4>
+                        <ul style="margin-left: 20px;">
+                            <li>✔️ 500% más contenido estructurado</li>
+                            <li>✔️ Incluye elementos pedagógicos</li>
+                            <li>✔️ Adaptado a la audiencia específica</li>
+                            <li>✔️ Fomenta la comprensión activa</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 7: Ejercicio Práctico 2 - Programación -->
+            <div class="slide" id="slide7">
+                <h1>💻 Ejercicio Práctico 2</h1>
+                <h2>Comparativa: Generación de Código</h2>
+                
+                <div class="exercise-box">
+                    <h3>Tarea: Crear una función en Python para calcular promedios</h3>
+                    
+                    <div class="comparison-box">
+                        <div class="bad-prompt">
+                            <h4>📝 Prompt Normal:</h4>
+                            <p>"Haz una función en Python que calcule promedios"</p>
+                            <div class="code-block">
+                                def promedio(lista):
+                                    return sum(lista)/len(lista)
+                                # Solo caso básico, sin manejo de errores
+                            </div>
+                        </div>
+                        
+                        <div class="good-prompt">
+                            <h4>⚡ Prompt Optimizado:</h4>
+                            <p>"Actúa como un desarrollador senior de Python (Rol) y crea una función robusta para calcular promedios con las siguientes especificaciones:
+                            - Manejo de excepciones (división por cero, tipos incorrectos)
+                            - Soporte para diferentes tipos de promedios (aritmético, ponderado, geométrico)
+                            - Incluye type hints y docstring profesional
+                            - Añade tests unitarios básicos
+                            - Comentarios explicativos del código
+                            - Buenas prácticas PEP 8
+                            - Ejemplos de uso con diferentes casos"</p>
+                            <div class="code-block">
+                                from typing import List, Union, Optional
+import statistics
+
+def calcular_promedio(
+    numeros: List[Union[int, float]], 
+    tipo: str = 'aritmetico',
+    pesos: Optional[List[float]] = None
+) -> float:
+    """
+    Calcula diferentes tipos de promedios de una lista de números.
+    
+    Args:
+        numeros: Lista de números a promediar
+        tipo: Tipo de promedio ('aritmetico', 'ponderado', 'geometrico')
+        pesos: Lista de pesos (requerido para promedio ponderado)
+    
+    Returns:
+        float: El promedio calculado
+    
+    Raises:
+        ValueError: Si la lista está vacía o los parámetros son inválidos
+        TypeError: Si los tipos de datos no son correctos
+    """
+    # Validaciones
+    if not numeros:
+        raise ValueError("La lista de números no puede estar vacía")
+    
+    if not all(isinstance(n, (int, float)) for n in numeros):
+        raise TypeError("Todos los elementos deben ser números")
+    
+    # Cálculo según tipo
+    if tipo == 'aritmetico':
+        return sum(numeros) / len(numeros)
+    
+    elif tipo == 'ponderado':
+        if not pesos:
+            raise ValueError("Se requieren pesos para promedio ponderado")
+        if len(pesos) != len(numeros):
+            raise ValueError("Números y pesos deben tener la misma longitud")
+        return sum(n * p for n, p in zip(numeros, pesos)) / sum(pesos)
+    
+    elif tipo == 'geometrico':
+        return statistics.geometric_mean(numeros)
+    
+    else:
+        raise ValueError(f"Tipo de promedio '{tipo}' no soportado")
+
+# Tests unitarios
+if __name__ == "__main__":
+    # Test 1: Promedio básico
+    assert calcular_promedio([1,2,3,4,5]) == 3.0
+    
+    # Test 2: Promedio ponderado
+    assert round(calcular_promedio([8,9,7], 'ponderado', [0.3,0.4,0.3]), 2) == 8.1
+    
+    # Test 3: Manejo de errores
+    try:
+        calcular_promedio([])
+    except ValueError as e:
+        print(f"Error capturado correctamente: {e}")
+    
+    print("✅ Todos los tests pasaron!")
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 8: Ejercicio Práctico 3 - Análisis Complejo -->
+            <div class="slide" id="slide8">
+                <h1>📊 Ejercicio Práctico 3</h1>
+                <h2>Análisis de Negocio Avanzado</h2>
+                
+                <div class="exercise-box">
+                    <h3>Tarea: Análisis de mercado para lanzamiento de producto</h3>
+                    
+                    <div class="comparison-box">
+                        <div class="bad-prompt">
+                            <h4>📝 Prompt Normal:</h4>
+                            <p>"Haz un análisis de mercado para un nuevo smartphone"</p>
+                            <div class="code-block">
+                                Respuesta: Breve análisis con 3-4 puntos generales sobre 
+                                competencia y precios. Sin datos específicos ni estrategias.
+                            </div>
+                        </div>
+                        
+                        <div class="good-prompt">
+                            <h4>⚡ Prompt Optimizado:</h4>
+                            <p>"Como consultor senior de estrategia de producto en tecnología (Rol), realiza un análisis exhaustivo para el lanzamiento de un nuevo smartphone de gama media-alta con las siguientes especificaciones:
+
+CONTEXTO:
+- Mercado objetivo: Latinoamérica, principalmente México, Colombia y Chile
+- Precio estimado: $400-500 USD
+- Público objetivo: Profesionales jóvenes 25-35 años
+- Fecha de lanzamiento: Q4 2024
+
+REQUERIMIENTOS ESPECÍFICOS:
+1. Análisis FODA detallado (Fortalezas, Oportunidades, Debilidades, Amenazas)
+2. Competencia principal (marcas y modelos específicos con precios)
+3. Estrategia de precios recomendada (con justificación)
+4. Canales de distribución óptimos
+5. Estrategia de marketing (online y offline)
+6. Proyección de ventas primeros 6 meses (optimista, realista, pesimista)
+7. Riesgos potenciales y planes de mitigación
+8. KPIs para medir éxito del lanzamiento
+
+FORMATO ESPERADO:
+- Resumen ejecutivo (1 párrafo)
+- Desarrollo estructurado con subtítulos
+- Tablas comparativas de competidores
+- Datos cuantitativos donde sea posible
+- Recomendaciones accionables"</p>
+                            <div class="code-block">
+                                <strong>📈 Resultado: Análisis completo de 1500+ palabras</strong>
+                                - Matriz FODA con 12 puntos específicos
+                                - Tabla comparativa de 5 competidores con precios exactos
+                                - Estrategia multicanal detallada
+                                - Proyecciones financieras con supuestos
+                                - Plan de mitigación de 7 riesgos clave
+                                - Dashboard de KPIs propuesto
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px; background: #fff3cd; padding: 15px; border-radius: 5px;">
+                        <strong>📌 Lección clave:</strong> Los prompts optimizados para análisis de negocio deben incluir:
+                        <ul style="margin-left: 20px; margin-top: 5px;">
+                            <li>Variables de mercado específicas</li>
+                            <li>Segmentación demográfica detallada</li>
+                            <li>Requerimientos cuantitativos</li>
+                            <li>Formato estructurado de salida</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 9: Técnicas Combinadas Avanzadas -->
+            <div class="slide" id="slide9">
+                <h1>🎯 Técnicas Combinadas Avanzadas</h1>
+                
+                <div class="framework-section">
+                    <h3>Meta-Prompting: La combinación de múltiples técnicas</h3>
+                    
+                    <div class="command-card" style="margin: 20px 0;">
+                        <h4>Ejemplo de Meta-Prompt:</h4>
+                        <div class="code-block">
+"Vas a actuar como un equipo de expertos (Rol) compuesto por:
+1. Un científico de datos
+2. Un experto en ética de IA
+3. Un especialista en UX
+4. Un abogado tecnológico
+
+Vamos a analizar el impacto de implementar un sistema de reconocimiento facial en espacios públicos (Tarea).
+
+Proceso:
+PASO 1 (Chain of Thought): Cada experto analizará desde su perspectiva
+PASO 2 (Debate): Simularán una discusión presentando argumentos
+PASO 3 (Síntesis): Integrarán las perspectivas en recomendaciones
+PASO 4 (Contraejemplos): Identificarán casos donde esto podría fallar
+PASO 5 (Escenarios): Proyectarán consecuencias a 1, 5 y 10 años
+
+Formato:
+- Presenta cada fase en secciones claras
+- Usa tablas para comparar perspectivas
+- Incluye citas textuales de cada 'experto'
+- Termina con un framework de decisiones
+- Añade preguntas críticas no resueltas"
+                        </div>
+                    </div>
+                    
+                    <div class="tip">
+                        <strong>💡 Power Combo:</strong> Las técnicas más efectivas cuando se combinan:
+                        <ul style="margin-left: 20px;">
+                            <li><strong>CRAFT + Chain of Thought:</strong> Para contenido educativo profundo</li>
+                            <li><strong>Few-Shot + Formato específico:</strong> Para generación consistente de datos</li>
+                            <li><strong>Role-Playing múltiple + Meta-análisis:</strong> Para toma de decisiones complejas</li>
+                            <li><strong>Recursividad + Feedback loop:</strong> Para refinamiento iterativo</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 10: Ejercicio Final Integrador -->
+            <div class="slide" id="slide10">
+                <h1>🏆 Ejercicio Final Integrador</h1>
+                <h2>Crea tu propio prompt optimizado</h2>
+                
+                <div class="exercise-box">
+                    <h3>Desafío: Diseña un sistema de tutoría personalizada</h3>
+                    
+                    <p style="margin: 15px 0;">Debes crear un prompt que haga que la IA actúe como un tutor personalizado para un tema de tu elección.</p>
+                    
+                    <div style="background: white; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                        <h4>Requisitos mínimos del prompt:</h4>
+                        <ul style="margin-left: 20px;">
+                            <li>✅ Definir rol específico (CRAFT)</li>
+                            <li>✅ Establecer audiencia y nivel de conocimiento</li>
+                            <li>✅ Incluir estructura de aprendizaje (paso a paso)</li>
+                            <li>✅ Solicitar ejemplos prácticos</li>
+                            <li>✅ Incorporar evaluación de comprensión</li>
+                            <li>✅ Manejar diferentes estilos de aprendizaje</li>
+                            <li>✅ Incluir sistema de feedback adaptativo</li>
+                            <li>✅ Proponer ejercicios progresivos</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="comparison-box">
+                        <div style="padding: 15px;">
+                            <h4>📝 Plantilla Base:</h4>
+                            <textarea style="width: 100%; height: 150px; padding: 10px; border-radius: 5px; border: 1px solid #ccc;" placeholder="Escribe aquí tu prompt optimizado..."></textarea>
+                        </div>
+                        <div style="padding: 15px; background: #e8f4fd; border-radius: 5px;">
+                            <h4>🔍 Checklist de verificación:</h4>
+                            <div style="margin-top: 10px;">
+                                <label><input type="checkbox"> ¿Incluye contexto claro?</label><br>
+                                <label><input type="checkbox"> ¿Define rol específico?</label><br>
+                                <label><input type="checkbox"> ¿Especifica audiencia?</label><br>
+                                <label><input type="checkbox"> ¿Define formato de salida?</label><br>
+                                <label><input type="checkbox"> ¿Desglosa la tarea?</label><br>
+                                <label><input type="checkbox"> ¿Incluye ejemplos?</label><br>
+                                <label><input type="checkbox"> ¿Tiene sistema de evaluación?</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; color: white;">
+                    <h3 style="color: white;">🎓 ¡Felicidades! Has completado la masterclass</h3>
+                    <p style="margin-top: 10px;">Ahora tienes las herramientas para crear prompts profesionales y optimizados</p>
+                </div>
+            </div>
+
+            <!-- Slide 11: Recursos y Referencias -->
+            <div class="slide" id="slide11">
+                <h1>📚 Recursos Adicionales</h1>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="command-card">
+                        <h4>📖 Lecturas Recomendadas</h4>
+                        <ul style="margin-left: 20px;">
+                            <li>"The Art of Prompt Engineering"</li>
+                            <li>"CRAFT Framework Documentation"</li>
+                            <li>"OpenAI Prompt Engineering Guide"</li>
+                            <li>"Anthropic Constitutional AI"</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="command-card">
+                        <h4>🛠️ Herramientas Útiles</h4>
+                        <ul style="margin-left: 20px;">
+                            <li>PromptPerfect - Optimizador de prompts</li>
+                            <li>LangChain - Framework de prompts</li>
+                            <li>PromptBase - Marketplace de prompts</li>
+                            <li>GPT Prompt Engineer</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="command-card">
+                        <h4>💡 Patrones Avanzados</h4>
+                        <ul style="margin-left: 20px;">
+                            <li>Tree of Thoughts (ToT)</li>
+                            <li>Self-Consistency</li>
+                            <li>Automatic Prompt Engineering</li>
+                            <li>Prompt Chaining</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="command-card">
+                        <h4>⚠️ Errores Comunes a Evitar</h4>
+                        <ul style="margin-left: 20px;">
+                            <li>Prompts demasiado vagos</li>
+                            <li>No especificar formato</li>
+                            <li>Olvidar el contexto</li>
+                            <li>No iterar sobre resultados</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; text-align: center;">
+                    <p style="font-size: 1.2em;">🌟 Recuerda: La práctica constante es la clave para dominar el Prompt Engineering</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn" disabled>◀ Anterior</button>
+            <span class="slide-indicator" id="slideIndicator">Diapositiva 1 de 11</span>
+            <button class="nav-btn" id="nextBtn">Siguiente ▶</button>
+        </div>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const slideIndicator = document.getElementById('slideIndicator');
+        let currentSlide = 0;
+
+        function showSlide(index) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            slides[index].classList.add('active');
+            
+            prevBtn.disabled = index === 0;
+            nextBtn.disabled = index === slides.length - 1;
+            
+            slideIndicator.textContent = `Diapositiva ${index + 1} de ${slides.length}`;
+        }
+
+        prevBtn.addEventListener('click', () => {
+            if (currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        });
+
+        // Navegación por teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' && currentSlide < slides.length - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            } else if (e.key === 'ArrowLeft' && currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        });
+
+        // Mostrar primera diapositiva
+        showSlide(0);
+    </script>
+</body>
+</html>
